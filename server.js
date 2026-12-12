@@ -45,17 +45,61 @@ function first(tags, keys) {
   return "";
 }
 async function geocode(city) {
-  if (geocodeCache.has(city.toLowerCase())) return geocodeCache.get(city.toLowerCase());
-  const url = new URL(PHOTON_URL);
-  url.search = new URLSearchParams({ q: city, limit: "1", lang: "en" });
-  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept": "application/json" }, signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error("Сервис определения координат временно недоступен (" + response.status + "). Попробуй позже.");
-  const results = await response.json();
-  const feature = results.features?.[0];
-  if (!feature?.geometry?.coordinates) throw new Error("Не удалось найти город. Укажи город и страну, например: Berlin, Germany.");
-  const [lon, lat] = feature.geometry.coordinates;
-  const point = { lat: Number(lat), lon: Number(lon), displayName: feature.properties?.name || city };
-  geocodeCache.set(city.toLowerCase(), point);
+  const cacheKey = city.toLowerCase();
+  if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey);
+
+  // Primary geocoder: Photon. If the public instance is unreachable from
+  // the hosting provider, fall back to Nominatim instead of failing the search.
+  try {
+    const url = new URL(PHOTON_URL);
+    url.search = new URLSearchParams({ q: city, limit: "1", lang: "en" });
+    const response = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, "Accept": "application/json" },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (response.ok) {
+      const results = await response.json();
+      const feature = results.features?.[0];
+      const coordinates = feature?.geometry?.coordinates;
+      if (coordinates?.length === 2) {
+        const [lon, lat] = coordinates;
+        const point = { lat: Number(lat), lon: Number(lon), displayName: feature.properties?.name || city };
+        geocodeCache.set(cacheKey, point);
+        return point;
+      }
+    }
+    console.warn("Photon geocoder unavailable or returned no result; trying Nominatim.");
+  } catch (error) {
+    console.warn("Photon geocoder request failed; trying Nominatim:", error.message);
+  }
+
+  // Nominatim fallback. Requests are cached and throttled to respect its
+  // public-service usage policy (one request per second).
+  const waitMs = Math.max(0, 1100 - (Date.now() - lastGeocodeAt));
+  if (waitMs) await new Promise(resolve => setTimeout(resolve, waitMs));
+  lastGeocodeAt = Date.now();
+
+  const fallbackUrl = new URL("https://nominatim.openstreetmap.org/search");
+  fallbackUrl.search = new URLSearchParams({ q: city, format: "jsonv2", limit: "1" });
+  let fallbackResponse;
+  try {
+    fallbackResponse = await fetch(fallbackUrl, {
+      headers: { "User-Agent": USER_AGENT, "Accept": "application/json" },
+      signal: AbortSignal.timeout(15000)
+    });
+  } catch (error) {
+    throw new Error("Не удалось подключиться к сервисам определения города (Photon и Nominatim). Проверь доступ Render к внешним сервисам. Подробности: " + error.message);
+  }
+  if (!fallbackResponse.ok) {
+    throw new Error("Сервис определения города временно недоступен (HTTP " + fallbackResponse.status + "). Попробуй позже.");
+  }
+  const fallbackResults = await fallbackResponse.json();
+  const place = fallbackResults?.[0];
+  if (!place?.lat || !place?.lon) {
+    throw new Error("Не удалось найти город. Укажи город и страну, например: Berlin, Germany.");
+  }
+  const point = { lat: Number(place.lat), lon: Number(place.lon), displayName: place.display_name || city };
+  geocodeCache.set(cacheKey, point);
   return point;
 }
 function buildOverpassQuery(point, selectors) {
