@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: 2gis-business-finder
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DGIS_API_KEY
+        sync: false
