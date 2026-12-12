@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2GIS Business Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121d33;--line:#263653;--text:#edf3ff;--muted:#91a2bf;--blue:#6c8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17294b,#0b1020 55%);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:42px 22px}header{display:flex;align-items:center;gap:15px;margin-bottom:28px}.logo{width:48px;height:48px;border-radius:15px;background:#263d72;display:grid;place-items:center;font-size:30px}
+h1{font-size:25px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}.pill{margin-left:auto;border:1px solid var(--line);padding:9px 13px;border-radius:30px;color:#a8bbdc;font-size:12px}
+.panel{background:linear-gradient(145deg,#121d33,#0f182b);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 70px #0003}
+.form{display:grid;grid-template-columns:1.2fr 1.2fr .65fr auto;gap:12px;align-items:end}label{display:block;color:#a9bad4;font-size:11px;font-weight:700;margin:0 0 8px}
+input,select{width:100%;height:46px;background:#0b1426;border:1px solid #2a3b59;border-radius:11px;padding:0 13px;color:var(--text);font:inherit}
+button{border:0;border-radius:11px;height:46px;padding:0 18px;font:600 13px Inter;cursor:pointer}.primary{color:white;background:linear-gradient(135deg,#6688ff,#775ce8)}.secondary{color:#dce7ff;background:#1d2b45;border:1px solid #344966}button:disabled{opacity:.5;cursor:not-allowed}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 2px 12px}.stats,.actions{display:flex;gap:10px;flex-wrap:wrap}.stat{border:1px solid var(--line);background:#101a2d;border-radius:12px;padding:10px 14px;min-width:120px}.stat b{display:block;font-size:19px}.stat span{color:var(--muted);font-size:10px}
+.status{color:var(--muted);font-size:13px;min-height:22px;margin:8px 2px 14px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:15px;background:#0d1628}
+table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;color:#9eb2d1;background:#15223a;font-size:10px;letter-spacing:.5px;padding:14px;text-transform:uppercase}td{padding:13px;border-top:1px solid #1d2b43;font-size:13px;vertical-align:top;overflow-wrap:anywhere}
+.muted{color:var(--muted)}.link{color:#9db6ff;text-decoration:none}.empty{text-align:center;padding:45px 16px;color:var(--muted)}.empty b{display:block;color:#dce7fa;margin-bottom:7px}
+.notice{margin-top:16px;padding:13px 15px;border-radius:12px;background:#18233a;border:1px solid #2b3c58;color:#9eafca;font-size:11px;line-height:1.6}
+@media(max-width:850px){.form{grid-template-columns:1fr 1fr}.form button{width:100%}}@media(max-width:560px){.wrap{padding:22px 13px}.form{grid-template-columns:1fr}.toolbar{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}.pill{display:none}}
+</style></head>
+<body><main class="wrap">
+<header><div class="logo">⌕</div><div><h1>2GIS Business Finder</h1><div class="sub">Поиск компаний без указанного сайта · контакты из открытых данных 2ГИС</div></div><div class="pill">● Веб-приложение</div></header>
+<section class="panel"><div class="form">
+<div><label for="city">ГОРОД</label><input id="city" value="Москва" maxlength="100"></div>
+<div><label for="category">КАТЕГОРИЯ ИЛИ ЗАПРОС</label><input id="category" value="салоны красоты" placeholder="Например, стоматологии" maxlength="100"></div>
+<div><label for="pages">СТРАНИЦЫ</label><select id="pages"><option value="1">1 страница</option><option value="2">2 страницы</option><option value="3" selected>3 страницы</option><option value="5">5 страниц</option><option value="10">10 страниц</option></select></div>
+<button id="searchBtn" class="primary" onclick="searchCompanies()">⌕ Начать поиск</button>
+</div></section>
+<div class="toolbar"><div class="stats"><div class="stat"><b id="total">0</b><span>КОМПАНИЙ</span></div><div class="stat"><b id="withPhone">0</b><span>С ТЕЛЕФОНОМ</span></div><div class="stat"><b id="withInstagram">0</b><span>С INSTAGRAM</span></div></div>
+<div class="actions"><button class="secondary" id="exportBtn" onclick="exportExcel()" disabled>↓ Экспорт Excel</button><button class="secondary" onclick="clearResults()">Очистить</button></div></div>
+<div id="status" class="status">Готов к поиску. Введи категорию и нажми «Начать поиск».</div>
+<section class="tablewrap"><table><thead><tr><th>Компания</th><th>Адрес</th><th>Телефон</th><th>Instagram</th></tr></thead><tbody id="results"><tr><td colspan="4"><div class="empty"><b>Пока нет результатов</b>Здесь появятся компании из 2ГИС.</div></td></tr></tbody></table></section>
+<div class="notice">Для работы нужен API-ключ 2ГИС, который хранится только на сервере. Фильтр показывает отсутствие сайта в карточке 2ГИС, но не гарантирует, что у компании вообще нет сайта. Телефоны и Instagram отображаются только если 2ГИС предоставляет эти данные. Используй деловые контакты ответственно и соблюдай условия API.</div>
+</main>
+<script>
+let currentRows=[];
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function status(s){$("status").textContent=s;}
+function render(rows){if(!rows.length){$("results").innerHTML='<tr><td colspan="4"><div class="empty"><b>Компании не найдены</b>Попробуй другую категорию или проверь API-ключ.</div></td></tr>';return;}
+$("results").innerHTML=rows.map(r=>{const ig=(r.instagram||"").split(",").map(x=>x.trim()).filter(Boolean).map(u=>/^https?:\/\//i.test(u)?'<a class="link" href="'+esc(u)+'" target="_blank" rel="noopener">Открыть Instagram ↗</a>':esc(u)).join("<br>")||'<span class="muted">Не найден</span>';return '<tr><td><b>'+esc(r.name)+'</b><div class="muted">ID: '+esc(r.id||"—")+'</div></td><td>'+esc(r.address||"—")+'</td><td>'+esc(r.phone||"Не указан")+'</td><td>'+ig+'</td></tr>';}).join("");}
+function stats(rows){$("total").textContent=rows.length;$("withPhone").textContent=rows.filter(r=>r.phone).length;$("withInstagram").textContent=rows.filter(r=>r.instagram).length;$("exportBtn").disabled=!rows.length;}
+async function searchCompanies(){const query=$("category").value.trim(),city=$("city").value.trim(),maxPages=Number($("pages").value);if(!query||!city){status("Заполни город и категорию.");return;}
+const btn=$("searchBtn");btn.disabled=true;btn.textContent="Ищем…";status("Отправляю запрос в 2ГИС…");
+try{const res=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,city,maxPages})});const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||"Ошибка "+res.status);currentRows=data.rows||[];render(currentRows);stats(currentRows);status("Готово. Найдено компаний: "+currentRows.length+".");}
+catch(e){status("Ошибка: "+e.message);}finally{btn.disabled=false;btn.textContent="⌕ Начать поиск";}}
+async function exportExcel(){if(!currentRows.length)return;const btn=$("exportBtn");btn.disabled=true;status("Формирую Excel…");try{const res=await fetch("/api/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:currentRows})});if(!res.ok){const d=await res.json().catch(()=>({}));throw Error(d.error||"Ошибка экспорта");}const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="2gis_companies.xlsx";a.click();URL.revokeObjectURL(url);status("Excel-файл скачан.");}catch(e){status("Ошибка экспорта: "+e.message);}finally{btn.disabled=false;}}
+function clearResults(){currentRows=[];render([]);stats([]);status("Результаты очищены.");}
+</script></body></html>
