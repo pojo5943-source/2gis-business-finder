@@ -32,7 +32,7 @@ table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;col
 <div class="actions"><button class="secondary" id="exportBtn" onclick="exportExcel()" disabled>↓ Экспорт Excel</button><button class="secondary" onclick="clearResults()">Очистить</button></div></div>
 <div id="status" class="status">Готов к поиску. Введи категорию и нажми «Начать поиск».</div>
 <section class="tablewrap"><table><thead><tr><th>Компания</th><th>Адрес</th><th>Телефон</th><th>Instagram</th></tr></thead><tbody id="results"><tr><td colspan="4"><div class="empty"><b>Пока нет результатов</b>Здесь появятся компании из OpenStreetMap.</div></td></tr></tbody></table></section>
-<div class="notice">Источник данных — OpenStreetMap. Поиск работает без API-ключа, но покрытие зависит от того, что пользователи внесли в карту. Фильтр исключает организации с указанным website/contact:website; это не гарантирует, что у компании нет сайта в интернете. Телефоны и Instagram отображаются только при наличии этих тегов. Поиск выполняется в радиусе примерно 10 км от центра города. Не запускай частые повторные запросы: используются общедоступные сервисы Nominatim и Overpass.</div>
+<div class="notice">Источник данных — OpenStreetMap. Поиск работает без API-ключа, но покрытие зависит от того, что пользователи внесли в карту. Фильтр исключает организации с указанным website/contact:website; это не гарантирует, что у компании нет сайта в интернете. Телефоны и Instagram отображаются только при наличии этих тегов. Поиск выполняется в радиусе примерно 10 км от центра города. Не запускай частые повторные запросы: используются общедоступные сервисы Nominatim и Overpass. Данные © OpenStreetMap contributors, лицензия ODbL.</div>
 </main>
 <script>
 let currentRows=[];
