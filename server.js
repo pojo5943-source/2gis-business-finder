@@ -48,17 +48,14 @@ async function search2gis({ query, city, maxPages }) {
     const params = new URLSearchParams({
       key: API_KEY, q: query + " " + city, type: "branch", has_site: "false",
       page: String(page), page_size: "50",
-      fields: "items.contact_groups,items.rubrics,items.address,items.links"
+      fields: "items.rubrics,items.address,items.links"
     });
     const response = await fetch(API_URL + "?" + params, { signal: AbortSignal.timeout(35000) });
-    if (!response.ok) {
-      const error = new Error("Ошибка API 2ГИС (" + response.status + "). Проверьте ключ, тариф и доступ к контактам.");
-      error.status = 502;
-      throw error;
-    }
-    const payload = await response.json();
-    if (payload.meta?.code && payload.meta.code !== 200) {
-      const error = new Error("2ГИС: " + (payload.meta.error || payload.meta.code));
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || (payload.meta?.code && payload.meta.code !== 200)) {
+      const detail = payload.meta?.error ?? payload.error ?? payload.message ?? payload.meta?.code ?? response.statusText ?? "Неизвестная ошибка";
+      const readable = typeof detail === "string" ? detail : JSON.stringify(detail);
+      const error = new Error("2ГИС (" + (payload.meta?.code || response.status) + "): " + readable);
       error.status = 502;
       throw error;
     }
