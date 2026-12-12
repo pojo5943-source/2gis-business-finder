@@ -23,13 +23,13 @@ function contacts(item) {
   const phones = new Set(), instagram = new Set(), websites = new Set();
   for (const raw of values) {
     const s = raw.trim();
-    const ig = s.match(/https?:\\/\\/(?:www\\.)?instagram\\.com\\/[A-Za-z0-9._%-]+\\/?/ig) || [];
+    const ig = s.match(/https?:\/\/(?:www\.)?instagram\.com\/[A-Za-z0-9._%-]+\/?/ig) || [];
     ig.forEach(url => instagram.add(url));
-    const urls = s.match(/(?:https?:\\/\\/|www\\.)[^\\s"'<>]+/ig) || [];
-    urls.forEach(url => /instagram\\.com\\//i.test(url) ? instagram.add(url) : websites.add(url.replace(/[),.;]+$/, "")));
-    if (!/^https?:\\/\\//i.test(s)) {
-      (s.match(/(?:\\+?\\d[\\d\\s().-]{7,}\\d)/g) || []).forEach(candidate => {
-        const digits = candidate.replace(/\\D/g, "");
+    const urls = s.match(/(?:https?:\/\/|www\.)[^\s"'<>]+/ig) || [];
+    urls.forEach(url => /instagram\.com\//i.test(url) ? instagram.add(url) : websites.add(url.replace(/[),.;]+$/, "")));
+    if (!/^https?:\/\//i.test(s)) {
+      (s.match(/(?:\+?\d[\d\s().-]{7,}\d)/g) || []).forEach(candidate => {
+        const digits = candidate.replace(/\D/g, "");
         if (digits.length >= 10 && digits.length <= 15) phones.add(candidate.trim());
       });
     }
