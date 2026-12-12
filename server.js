@@ -133,27 +133,31 @@ app.post("/api/export", async (req, res) => {
     const rows = Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 5000) : [];
     if (!rows.length) return res.status(400).json({ error: "Нет данных для экспорта." });
     const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet("Компании без сайта");
+    const sheet = workbook.addWorksheet("Потенциальные клиенты");
+    const keys = ["name","phone","social","website","category","city","source","addedAt"];
     sheet.columns = [
       { header: "Компания", key: "name", width: 34 },
-      { header: "Адрес", key: "address", width: 42 },
-      { header: "Телефон", key: "phone", width: 25 },
-      { header: "Instagram", key: "instagram", width: 34 },
-      { header: "OpenStreetMap", key: "osmUrl", width: 48 }
+      { header: "Телефон", key: "phone", width: 24 },
+      { header: "Соцсеть / профиль", key: "social", width: 42 },
+      { header: "Сайт", key: "website", width: 36 },
+      { header: "Категория", key: "category", width: 24 },
+      { header: "Город", key: "city", width: 20 },
+      { header: "Источник контакта", key: "source", width: 44 },
+      { header: "Дата добавления", key: "addedAt", width: 26 }
     ];
-    sheet.addRows(rows.map(r => Object.fromEntries(["name","address","phone","instagram","osmUrl"].map(k => [k, String(r[k] || "")]))));
+    sheet.addRows(rows.map(r => Object.fromEntries(keys.map(k => [k, String(r[k] || "")]))));
     sheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
     sheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF263B59" } };
     sheet.views = [{ state: "frozen", ySplit: 1 }];
-    sheet.autoFilter = { from: "A1", to: "E1" };
+    sheet.autoFilter = { from: "A1", to: "H1" };
     const buffer = await workbook.xlsx.writeBuffer();
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    res.setHeader("Content-Disposition", 'attachment; filename="osm_companies.xlsx"');
+    res.setHeader("Content-Disposition", 'attachment; filename="business_leads.xlsx"');
     res.send(Buffer.from(buffer));
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Не удалось создать Excel-файл." });
   }
 });
-app.get("/api/health", (_req, res) => res.json({ ok: true, source: "OpenStreetMap", apiKeyRequired: false }));
-app.listen(PORT, () => console.log("OpenStreetMap Business Finder listening on port " + PORT));
+app.get("/api/health", (_req, res) => res.json({ ok: true, source: "Public web search and manually saved business leads", apiKeyRequired: false }));
+app.listen(PORT, () => console.log("Business Leads Finder listening on port " + PORT));
