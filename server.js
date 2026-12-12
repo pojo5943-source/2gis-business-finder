@@ -3,11 +3,11 @@ import ExcelJS from "exceljs";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
+const PHOTON_URL = "https://photon.komoot.io/api/";
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const USER_AGENT = "OpenStreetMapBusinessFinder/1.0 (public data search)";
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static("public"));
+app.use(express.static("public", { etag: false, lastModified: false, maxAge: 0, setHeaders(res) { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate"); } }));
 
 const geocodeCache = new Map();
 let lastGeocodeAt = 0;
@@ -46,16 +46,15 @@ function first(tags, keys) {
 }
 async function geocode(city) {
   if (geocodeCache.has(city.toLowerCase())) return geocodeCache.get(city.toLowerCase());
-  const wait = Math.max(0, 1100 - (Date.now() - lastGeocodeAt));
-  if (wait) await new Promise(resolve => setTimeout(resolve, wait));
-  lastGeocodeAt = Date.now();
-  const url = new URL(NOMINATIM_URL);
-  url.search = new URLSearchParams({ q: city, format: "jsonv2", limit: "1" });
+  const url = new URL(PHOTON_URL);
+  url.search = new URLSearchParams({ q: city, limit: "1", lang: "en" });
   const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept": "application/json" }, signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error("Сервис поиска города временно недоступен (" + response.status + ").");
+  if (!response.ok) throw new Error("Сервис определения координат временно недоступен (" + response.status + "). Попробуй позже.");
   const results = await response.json();
-  if (!results.length) throw new Error("Не удалось найти город. Попробуй указать город и страну, например: Берлин, Германия.");
-  const point = { lat: Number(results[0].lat), lon: Number(results[0].lon), displayName: results[0].display_name };
+  const feature = results.features?.[0];
+  if (!feature?.geometry?.coordinates) throw new Error("Не удалось найти город. Укажи город и страну, например: Berlin, Germany.");
+  const [lon, lat] = feature.geometry.coordinates;
+  const point = { lat: Number(lat), lon: Number(lon), displayName: feature.properties?.name || city };
   geocodeCache.set(city.toLowerCase(), point);
   return point;
 }
