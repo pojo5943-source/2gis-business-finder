@@ -5,6 +5,3 @@ services:
     plan: free
     buildCommand: npm install
     startCommand: npm start
-    envVars:
-      - key: DGIS_API_KEY
-        sync: false
