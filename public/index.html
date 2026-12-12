@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2GIS Business Finder</title>
+<title>OpenStreetMap Business Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#121d33;--line:#263653;--text:#edf3ff;--muted:#91a2bf;--blue:#6c8cff}
@@ -21,7 +21,7 @@ table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;col
 @media(max-width:850px){.form{grid-template-columns:1fr 1fr}.form button{width:100%}}@media(max-width:560px){.wrap{padding:22px 13px}.form{grid-template-columns:1fr}.toolbar{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}.pill{display:none}}
 </style></head>
 <body><main class="wrap">
-<header><div class="logo">⌕</div><div><h1>2GIS Business Finder</h1><div class="sub">Поиск компаний без указанного сайта · контакты из открытых данных 2ГИС</div></div><div class="pill">● Веб-приложение</div></header>
+<header><div class="logo">⌕</div><div><h1>OpenStreetMap Business Finder</h1><div class="sub">Поиск компаний без указанного сайта · открытые данные OpenStreetMap</div></div><div class="pill">● Веб-приложение</div></header>
 <section class="panel"><div class="form">
 <div><label for="city">ГОРОД</label><input id="city" value="Москва" maxlength="100"></div>
 <div><label for="category">КАТЕГОРИЯ ИЛИ ЗАПРОС</label><input id="category" value="салоны красоты" placeholder="Например, стоматологии" maxlength="100"></div>
@@ -31,21 +31,21 @@ table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;col
 <div class="toolbar"><div class="stats"><div class="stat"><b id="total">0</b><span>КОМПАНИЙ</span></div><div class="stat"><b id="withPhone">0</b><span>С ТЕЛЕФОНОМ</span></div><div class="stat"><b id="withInstagram">0</b><span>С INSTAGRAM</span></div></div>
 <div class="actions"><button class="secondary" id="exportBtn" onclick="exportExcel()" disabled>↓ Экспорт Excel</button><button class="secondary" onclick="clearResults()">Очистить</button></div></div>
 <div id="status" class="status">Готов к поиску. Введи категорию и нажми «Начать поиск».</div>
-<section class="tablewrap"><table><thead><tr><th>Компания</th><th>Адрес</th><th>Телефон</th><th>Instagram</th></tr></thead><tbody id="results"><tr><td colspan="4"><div class="empty"><b>Пока нет результатов</b>Здесь появятся компании из 2ГИС.</div></td></tr></tbody></table></section>
-<div class="notice">Для работы нужен API-ключ 2ГИС, который хранится только на сервере. Фильтр показывает отсутствие сайта в карточке 2ГИС, но не гарантирует, что у компании вообще нет сайта. Телефоны и Instagram отображаются только если 2ГИС предоставляет эти данные. Используй деловые контакты ответственно и соблюдай условия API.</div>
+<section class="tablewrap"><table><thead><tr><th>Компания</th><th>Адрес</th><th>Телефон</th><th>Instagram</th></tr></thead><tbody id="results"><tr><td colspan="4"><div class="empty"><b>Пока нет результатов</b>Здесь появятся компании из OpenStreetMap.</div></td></tr></tbody></table></section>
+<div class="notice">Источник данных — OpenStreetMap. Поиск работает без API-ключа, но покрытие зависит от того, что пользователи внесли в карту. Фильтр исключает организации с указанным website/contact:website; это не гарантирует, что у компании нет сайта в интернете. Телефоны и Instagram отображаются только при наличии этих тегов. Поиск выполняется в радиусе примерно 10 км от центра города. Не запускай частые повторные запросы: используются общедоступные сервисы Nominatim и Overpass.</div>
 </main>
 <script>
 let currentRows=[];
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function status(s){$("status").textContent=s;}
-function render(rows){if(!rows.length){$("results").innerHTML='<tr><td colspan="4"><div class="empty"><b>Компании не найдены</b>Попробуй другую категорию или проверь API-ключ.</div></td></tr>';return;}
-$("results").innerHTML=rows.map(r=>{const ig=(r.instagram||"").split(",").map(x=>x.trim()).filter(Boolean).map(u=>/^https?:\/\//i.test(u)?'<a class="link" href="'+esc(u)+'" target="_blank" rel="noopener">Открыть Instagram ↗</a>':esc(u)).join("<br>")||'<span class="muted">Не найден</span>';return '<tr><td><b>'+esc(r.name)+'</b><div class="muted">ID: '+esc(r.id||"—")+'</div></td><td>'+esc(r.address||"—")+'</td><td>'+esc(r.phone||"Не указан")+'</td><td>'+ig+'</td></tr>';}).join("");}
+function render(rows){if(!rows.length){$("results").innerHTML='<tr><td colspan="4"><div class="empty"><b>Компании не найдены</b>Попробуй другую категорию или город.</div></td></tr>';return;}
+$("results").innerHTML=rows.map(r=>{const ig=(r.instagram||"").split(",").map(x=>x.trim()).filter(Boolean).map(u=>/^https?:\/\//i.test(u)?'<a class="link" href="'+esc(u)+'" target="_blank" rel="noopener">Открыть Instagram ↗</a>':esc(u)).join("<br>")||'<span class="muted">Не найден</span>';return '<tr><td><b>'+esc(r.name)+'</b><div class="muted"><a class="link" href="'+esc(r.osmUrl||"#")+'" target="_blank" rel="noopener">Открыть в OpenStreetMap ↗</a>+'</div></td><td>'+esc(r.address||"—")+'</td><td>'+esc(r.phone||"Не указан")+'</td><td>'+ig+'</td></tr>';}).join("");}
 function stats(rows){$("total").textContent=rows.length;$("withPhone").textContent=rows.filter(r=>r.phone).length;$("withInstagram").textContent=rows.filter(r=>r.instagram).length;$("exportBtn").disabled=!rows.length;}
 async function searchCompanies(){const query=$("category").value.trim(),city=$("city").value.trim(),maxPages=Number($("pages").value);if(!query||!city){status("Заполни город и категорию.");return;}
-const btn=$("searchBtn");btn.disabled=true;btn.textContent="Ищем…";status("Отправляю запрос в 2ГИС…");
+const btn=$("searchBtn");btn.disabled=true;btn.textContent="Ищем…";status("Ищем в OpenStreetMap…");
 try{const res=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,city,maxPages})});const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||"Ошибка "+res.status);currentRows=data.rows||[];render(currentRows);stats(currentRows);status("Готово. Найдено компаний: "+currentRows.length+".");}
 catch(e){status("Ошибка: "+e.message);}finally{btn.disabled=false;btn.textContent="⌕ Начать поиск";}}
-async function exportExcel(){if(!currentRows.length)return;const btn=$("exportBtn");btn.disabled=true;status("Формирую Excel…");try{const res=await fetch("/api/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:currentRows})});if(!res.ok){const d=await res.json().catch(()=>({}));throw Error(d.error||"Ошибка экспорта");}const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="2gis_companies.xlsx";a.click();URL.revokeObjectURL(url);status("Excel-файл скачан.");}catch(e){status("Ошибка экспорта: "+e.message);}finally{btn.disabled=false;}}
+async function exportExcel(){if(!currentRows.length)return;const btn=$("exportBtn");btn.disabled=true;status("Формирую Excel…");try{const res=await fetch("/api/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:currentRows})});if(!res.ok){const d=await res.json().catch(()=>({}));throw Error(d.error||"Ошибка экспорта");}const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="osm_companies.xlsx";a.click();URL.revokeObjectURL(url);status("Excel-файл скачан.");}catch(e){status("Ошибка экспорта: "+e.message);}finally{btn.disabled=false;}}
 function clearResults(){currentRows=[];render([]);stats([]);status("Результаты очищены.");}
 </script></body></html>
